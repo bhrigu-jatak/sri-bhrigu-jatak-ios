@@ -1,0 +1,26 @@
+{
+  "name": "ASTROLOGER শ্রী ভৃগু জাতক — 11.0 Royal Edition",
+  "short_name": "শ্রী ভৃগু জাতক",
+  "description": "son of renowned astrologer PARASHAR JATAK • 9800708090, 9832192022",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B3B36",
+  "theme_color": "#0B3B36",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
