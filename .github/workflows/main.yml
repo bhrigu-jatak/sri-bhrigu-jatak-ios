@@ -1,0 +1,97 @@
+name: Build Sri Bhrigu Jatak 11.0 (Android APK + Apple iOS IPA + Windows EXE)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compile Android APK
+        run: |
+          AND_DIR=$(dirname "$(find . -name 'settings.gradle' | head -n 1)")
+          echo "Found Android project in: $AND_DIR"
+          cd "$AND_DIR"
+          gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Sri_Bhrigu_Jatak_11.0_Royal_Edition.apk"
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: 1_Android_APK_Sri_Bhrigu_Jatak_11.0
+          path: Sri_Bhrigu_Jatak_11.0_Royal_Edition.apk
+
+  build-apple-ios-ipa:
+    name: Build Apple iOS IPA (iPhone & iPad)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode Project & Build iOS IPA
+        run: |
+          IOS_DIR=$(dirname "$(find . -name 'project.yml' | head -n 1)")
+          echo "Found Apple iOS project in: $IOS_DIR"
+          cd "$IOS_DIR"
+          xcodegen generate
+          xcodebuild \
+            -project SriBhriguJatak.xcodeproj \
+            -scheme SriBhriguJatak \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build_out" \
+            build
+          mkdir -p Payload
+          cp -R build_out/SriBhriguJatak.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/Sri_Bhrigu_Jatak_11.0_Royal_Edition_iOS.ipa" Payload
+          cp www/index.html "$GITHUB_WORKSPACE/Sri_Bhrigu_Jatak_11.0_Apple_Offline.html"
+      - name: Upload Apple iOS IPA & Offline HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: 2_Apple_iOS_IPA_Sri_Bhrigu_Jatak_11.0
+          path: |
+            Sri_Bhrigu_Jatak_11.0_Royal_Edition_iOS.ipa
+            Sri_Bhrigu_Jatak_11.0_Apple_Offline.html
+
+  build-windows-exe:
+    name: Build Windows 11 EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller pillow reportlab openpyxl
+          python -m pip install pyswisseph ; if ($LASTEXITCODE -ne 0) { Write-Host "Using offline engine" }
+      - name: Compile Windows 11 EXE
+        shell: pwsh
+        run: |
+          $winFile = Get-ChildItem -Recurse -Filter "build_exe.py" | Select-Object -First 1
+          Write-Host "Found Windows project in: $($winFile.DirectoryName)"
+          Set-Location $winFile.DirectoryName
+          python build_exe.py
+          Copy-Item "dist\Sri_Bhrigu_Jatak_11.0_Royal_Edition.exe" "$env:GITHUB_WORKSPACE\Sri_Bhrigu_Jatak_11.0_Royal_Edition.exe"
+      - name: Upload Windows 11 EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3_Windows_11_EXE_Sri_Bhrigu_Jatak_11.0
+          path: Sri_Bhrigu_Jatak_11.0_Royal_Edition.exe
